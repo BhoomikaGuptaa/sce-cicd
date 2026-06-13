@@ -387,6 +387,15 @@ async def github_webhook(request: Request, background_tasks: BackgroundTasks):
     branch = None
     if event == "push":
         branch = payload.get("ref", "").split("/")[-1]
+
+    if (
+        event == "push"
+        and args.restart_on_push
+        and repo_name == "sce-cicd"
+        and branch == args.restart_on_push
+    ):
+        logger.info(f"Restart requested by push to {repo_name}:{branch}")
+        os._exit(10)
     if event == "workflow_run":
         branch = payload.get("workflow_run", {}).get("head_branch")
     

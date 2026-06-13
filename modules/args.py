@@ -16,4 +16,10 @@ def get_args():
         default="config.yml",
         help="path to config file, defaults to ./config.yml",
     )
+    parser.add_argument(
+        "--restart-on-push",
+        default=None,
+        help="Exit with code 10 when sce-cicd receives a push on this branch.",
+    )
     return parser.parse_args()
+    
