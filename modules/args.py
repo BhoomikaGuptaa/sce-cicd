@@ -21,5 +21,26 @@ def get_args():
         default=None,
         help="Exit with code 10 when sce-cicd receives a push on this branch.",
     )
+    parser.add_argument(
+        "--restart-embed-status",
+        choices=["success", "failure"],
+        default=None,
+        help="Send a restart notification embed with this status.",
+    )
+    parser.add_argument(
+        "--restart-commit-hash",
+        default=None,
+        help="Commit hash to include in restart notification embed.",
+    )
+    parser.add_argument(
+        "--restart-commit-title",
+        default=None,
+        help="Commit title to include in restart notification embed.",
+    )
+    parser.add_argument(
+        "--notify-restart-only",
+        action="store_true",
+        help="Send the restart notification and exit without starting the server.",
+    )
+
     return parser.parse_args()
-    

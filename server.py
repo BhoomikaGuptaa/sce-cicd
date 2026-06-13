@@ -21,6 +21,7 @@ from modules.embeds import (
     push_skipped_update_as_discord_embed_docker_ignore,
     push_skipped_update_as_discord_embed_mismatched_branch,
     send_notification,
+    send_restart_notification,
 )
 from modules.args import get_args
 from modules.structs import DeploymentStatus, ExecutionResult, RepoConfig
@@ -444,6 +445,15 @@ if __name__ == "server":
 
 
 if __name__ == "__main__":
+    if args.restart_embed_status:
+        send_restart_notification(
+            args.restart_embed_status,
+            args.restart_commit_hash,
+            args.restart_commit_title or "unknown commit title",
+        )
+
+        if args.notify_restart_only:
+            raise SystemExit(0)
+
     start_smee()
     uvicorn.run("server:app", port=args.port, reload=not args.restart_on_push)
-    
