@@ -1,4 +1,3 @@
-import argparse
 import dataclasses
 import datetime
 import fnmatch
@@ -22,6 +21,7 @@ from fastapi import BackgroundTasks, FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 
 from metrics import MetricsHandler
+from modules.args import get_args
 from prometheus_client import generate_latest
 
 load_dotenv()
@@ -86,22 +86,6 @@ class DeploymentStatus:
     is_dev: bool = False
 
 
-def get_args():
-    parser = argparse.ArgumentParser(description="SCE CICD Server")
-    parser.add_argument(
-        "--development",
-        action="store_true",
-        help="Disables subprocess.run for git and docker. It will log what it would have ran and send a \"Development Mode\" notification to Discord.",
-    )
-    parser.add_argument(
-        "--port", type=int, default=3000, help="Port to run the server on"
-    )
-    parser.add_argument(
-        "--config",
-        default="config.yml",
-        help="path to config file, defaults to ./config.yml",
-    )
-    return parser.parse_args()
 
 
 def run_command(command_args: list, cwd: str) -> ExecutionResult:
@@ -604,7 +588,7 @@ def start_smee():
     target = f"http://127.0.0.1:{args.port}/webhook"
     try:
         proc = subprocess.Popen(
-            ["npx", "smee", "--url", url, "--target", target], stdout=subprocess.DEVNULL
+            ["npx.cmd", "smee", "--url", url, "--target", target], stdout=subprocess.DEVNULL
         )
         logger.info(f"Smee client started (PID: {proc.pid}) targeting {target}")
     except Exception:
