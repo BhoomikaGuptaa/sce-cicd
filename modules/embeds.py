@@ -145,3 +145,48 @@ def push_skipped_update_as_discord_embed_docker_ignore(
         requests.post(webhook_url, json=payload, timeout=10)
     except Exception:
         logger.exception("Failed to send skip notification")
+
+def send_restart_notification(status: str, commit_hash: str, commit_title: str):
+    webhook_url = os.getenv("CICD_DISCORD_WEBHOOK_URL")
+    if not webhook_url:
+        logger.warning("Discord webhook URL missing from environment")
+        return
+
+    env_str = f"{getpass.getuser()}@{socket.gethostname()}"
+
+    short_hash = commit_hash[:7] if commit_hash else "unknown"
+    commit_url = (
+        f"https://github.com/SCE-Development/sce-cicd/commit/{commit_hash}"
+        if commit_hash
+        else None
+    )
+
+    color = 0x57F287 if status == "success" else 0xED4245
+    title = "CICD Restarted" if status == "success" else "CICD Restart Failed"
+
+    commit_line = (
+        f"[`{short_hash}`]({commit_url}) — {commit_title}"
+        if commit_url
+        else f"`{short_hash}` — {commit_title}"
+    )
+
+    description = (
+        f"**Status:** `{status}`\n"
+        f"**Host:** `{env_str}`\n"
+        f"**Commit:** {commit_line}"
+    )
+
+    payload = {
+        "embeds": [
+            {
+                "title": title,
+                "description": description,
+                "color": color,
+            }
+        ]
+    }
+
+    try:
+        requests.post(webhook_url, json=payload, timeout=10).raise_for_status()
+    except Exception:
+        logger.exception("Failed to send restart notification")
