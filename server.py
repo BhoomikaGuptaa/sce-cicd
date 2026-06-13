@@ -445,4 +445,5 @@ if __name__ == "server":
 
 if __name__ == "__main__":
     start_smee()
-    uvicorn.run("server:app", port=args.port, reload=True)
+    uvicorn.run("server:app", port=args.port, reload=not args.restart_on_push)
+    
