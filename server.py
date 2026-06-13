@@ -1,4 +1,3 @@
-import dataclasses
 import datetime
 import fnmatch
 import getpass
@@ -22,6 +21,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from metrics import MetricsHandler
 from modules.args import get_args
+from modules.structs import DeploymentStatus, ExecutionResult, RepoConfig
 from prometheus_client import generate_latest
 
 load_dotenv()
@@ -49,43 +49,6 @@ THREAD_MANAGER_LOCK = threading.Lock()
 
 # Track which repos have an active worker thread
 ACTIVE_WORKERS: set = set()
-
-
-@dataclasses.dataclass
-class RepoConfig:
-    name: str
-    branch: str
-    path: str
-    # list of all the containers
-    # makes sure theres a new list made for each repotowatch object
-    containers_to_force_recreate: List[str] = dataclasses.field(default_factory=list)
-    docker_ignore: List[str] = dataclasses.field(default_factory=list)
-    actions_need_to_pass: bool = False
-    enable_rollback: bool = False
-
-
-@dataclasses.dataclass
-class ExecutionResult:
-    command: str
-    exit_code: int = 1
-    stdout: str = ""
-    stderr: str = ""
-    success: bool = False
-
-
-@dataclasses.dataclass
-class DeploymentStatus:
-    repo: str
-    branch: str
-    commit_id: str = "commit_id not set"
-    commit_msg: str = "commit_msg not set"
-    author: str = "author not set"
-    git_execution_result: Optional[ExecutionResult] = None
-    docker_execution_result: Optional[ExecutionResult] = None
-    docker_force_execution_result: Optional[ExecutionResult] = None
-    is_dev: bool = False
-
-
 
 
 def run_command(command_args: list, cwd: str) -> ExecutionResult:
